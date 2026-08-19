@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06090e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S1 Savings">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>S1 // Хранилище накоплений</title>
+<style>
+:root{
+  --void:#020406;--coal:#070c11;--iron:#0e171f;--steel:#172631;
+  --ice:#c3efff;--cyan:#58cdff;--blue:#1d8fff;--ash:#8ea2b0;
+  --text:#eaf7ff;--line:#213b4b;--danger:#ff7183;--good:#6bd6ff;
+}
+*{box-sizing:border-box}
+html{background:var(--void);scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 50% -12%,rgba(26,122,255,.20),transparent 34rem),
+    linear-gradient(180deg,#05090d 0%,#020405 100%);
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.012) 6px),
+    linear-gradient(90deg,transparent 49.8%,rgba(84,200,255,.05) 50%,transparent 50.2%);
+}
+.wrap{max-width:900px;margin:auto;padding:16px 14px 90px}
+header{
+  display:flex;align-items:center;gap:15px;padding:14px;
+  border:1px solid #203746;border-radius:3px 3px 18px 18px;
+  background:linear-gradient(180deg,rgba(19,30,39,.94),rgba(5,10,14,.98));
+  box-shadow:0 18px 55px #000, inset 0 0 0 1px rgba(120,220,255,.04);
+  position:relative;
+}
+header:after{content:"";position:absolute;left:10%;right:10%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 12px var(--blue)}
+.logo{width:82px;height:82px;border-radius:50%;border:1px solid #31566e;box-shadow:0 0 26px rgba(44,154,255,.25)}
+.eyebrow{font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.24em;color:var(--cyan)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:24px;margin:4px 0 2px;letter-spacing:.03em}
+.subtitle{font-size:12px;color:var(--ash)}
+.local{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:12px;color:#8fb9ce}
+.dot{width:8px;height:8px;border-radius:50%;background:#45bfff;box-shadow:0 0 13px #2d9fff}
+#saveStatus{color:#9fdfff}
+.panel{
+  position:relative;margin:13px 0;padding:15px;
+  border:1px solid var(--line);border-radius:3px 3px 16px 16px;
+  background:linear-gradient(145deg,rgba(15,25,33,.97),rgba(5,10,14,.99));
+  box-shadow:0 12px 34px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.025);
+}
+.panel:before{content:"";position:absolute;top:-1px;left:24px;width:120px;height:1px;background:var(--cyan);box-shadow:0 0 9px var(--blue)}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:16px;letter-spacing:.08em;margin:0 0 12px;color:#dff2fb}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{padding:12px;background:#060c11;border:1px solid #1d3645}
+.stat span{display:block;font-size:10px;letter-spacing:.10em;color:#7890a0;text-transform:uppercase}
+.stat b{display:block;margin-top:6px;font:600 19px/1.2 Georgia,"Times New Roman",serif}
+label{display:block;margin:9px 0 5px;font-size:10px;letter-spacing:.09em;color:#7f96a5;text-transform:uppercase}
+input{
+  width:100%;padding:12px;border:1px solid #294657;border-radius:3px;
+  background:#04090d;color:#eaf8ff;font-size:16px;outline:none;box-shadow:inset 0 2px 10px #000;
+}
+input:focus{border-color:#52bdff;box-shadow:0 0 0 2px rgba(72,179,255,.08),0 0 18px rgba(38,139,255,.09),inset 0 2px 10px #000}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+button,.file-label{
+  border:1px solid #31546b;border-radius:3px;padding:10px 12px;
+  background:linear-gradient(#14242f,#0b151c);color:#e0f4ff;font-weight:700;cursor:pointer;
+  font-size:14px;text-decoration:none;text-align:center;
+}
+button.primary,.file-label.primary{border-color:#428fc3;background:linear-gradient(135deg,#153e5a,#0f68a8)}
+button.danger{color:#ff9aa6;border-color:#673844;background:#1b0d12}
+button:active,.file-label:active{transform:translateY(1px)}
+.progress-shell{height:22px;background:#020508;border:1px solid #214157;padding:2px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#0e4e87,#1e90ff 52%,#8ee8ff);box-shadow:0 0 20px #188cff;transition:width .3s ease}
+.progress-text{text-align:center;margin-top:7px;color:#a7def8;font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.month{padding:12px 0;border-top:1px solid #1b303d}
+.month:first-child{border-top:0}
+.month-head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.month-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.month b{font-family:Georgia,"Times New Roman",serif}
+.month small{display:block;color:#8296a4;line-height:1.55;margin-top:4px}
+.history-editor{margin-top:10px;padding:10px;border:1px solid #234456;background:#040a0f}
+.history-editor-title{font-size:10px;letter-spacing:.09em;color:#8ebbd1;text-transform:uppercase;margin:8px 0 5px}
+.history-name-row{display:grid;grid-template-columns:minmax(140px,1fr) auto;gap:8px;align-items:center;margin:6px 0}
+.history-name-row input{padding:9px 10px;font-size:14px}
+.history-name-row .amount{color:#8ca5b4;font-size:12px;white-space:nowrap}
+.quick button{font-size:12px;padding:9px 10px}
+.ornament{text-align:center;color:#365d73;letter-spacing:.9em;padding-left:.9em;margin:6px 0}
+.note{font-size:12px;color:#7e96a5;line-height:1.5}
+.badge{display:inline-block;padding:4px 7px;border:1px solid #2a526a;background:#07131b;color:#9ddfff;font-size:10px;letter-spacing:.08em}
+.hidden{display:none!important}
+.footer{color:#607b8c;text-align:center;font-size:11px;margin-top:18px}
+
+.expense-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.expense-item{display:grid;grid-template-columns:minmax(140px,1fr) minmax(110px,.55fr) auto;gap:8px;align-items:end;padding:10px;border:1px solid #1c3443;background:#050b10}
+.expense-total{margin-top:10px;padding:10px;border:1px solid #1c3d50;background:#06131c;color:#a9e4ff;font-weight:700}
+.expense-summary{color:#7e96a5;font-size:11px;line-height:1.5;margin-top:4px}
+button.small{padding:7px 9px;font-size:12px}
+
+@media(max-width:560px){
+  .grid,.statgrid{grid-template-columns:1fr}
+  .logo{width:66px;height:66px}
+  h1{font-size:20px}
+  .wrap{padding-left:10px;padding-right:10px}
+  button,.file-label{flex:1 1 auto}
+  .expense-item{grid-template-columns:1fr 110px}
+  .expense-item button{grid-column:1/-1}
+  .month-head{grid-template-columns:1fr}
+  .month-actions{justify-content:flex-start}
+  .history-name-row{grid-template-columns:1fr}
+  .history-name-row .amount{padding-bottom:4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img class="logo" src="icon-192.png" alt="S1">
+  <div>
+    <div class="eyebrow">LOCAL FINANCIAL VAULT // FINAL FIX</div>
+    <h1>S1 // Хранилище накоплений</h1>
+    <div class="subtitle">готический металл • холодный индустриал • синий неон</div>
+    <div class="local"><i class="dot"></i><span>Все стартовые суммы обнулены • данные хранятся локально</span></div>
+  </div>
+</header>
+
+<div class="ornament">◆ ◇ ◆</div>
+
+<section class="panel">
+  <h2>Состояние хранилища</h2>
+  <div class="statgrid">
+    <div class="stat"><span>Капитал</span><b id="capital">0 ₽</b></div>
+    <div class="stat"><span>Осталось</span><b id="left">0 ₽</b></div>
+    <div class="stat"><span>Средний взнос</span><b id="avg">0 ₽</b></div>
+    <div class="stat"><span>Проценты</span><b id="interest">0 ₽</b></div>
+  </div>
+  <div style="height:13px"></div>
+  <div class="progress-shell"><div class="progress-fill" id="fill"></div></div>
+  <div class="progress-text" id="progressText">Цель не задана</div>
+</section>
+
+<section class="panel">
+  <h2>Итоговая цель</h2>
+  <label>Цель, ₽</label>
+  <input id="goal" inputmode="decimal" placeholder="Например: 1000000">
+  <div class="row quick" style="margin-top:10px">
+    <button onclick="changeGoal(-100000)">−100k</button>
+    <button onclick="changeGoal(50000)">+50k</button>
+    <button onclick="changeGoal(100000)">+100k</button>
+    <button onclick="changeGoal(200000)">+200k</button>
+    <button onclick="changeGoal(250000)">+250k</button>
+    <button onclick="changeGoal(500000)">+500k</button>
+    <button onclick="changeGoal(750000)">+750k</button>
+    <button onclick="changeGoal(1000000)">+1 млн</button>
+    <button onclick="changeGoal(2000000)">+2 млн</button>
+    <button onclick="changeGoal(5000000)">+5 млн</button>
+    <button onclick="changeGoalPct(5)">+5%</button>
+    <button onclick="changeGoalPct(10)">+10%</button>
+    <button onclick="changeGoalPct(25)">+25%</button>
+    <button onclick="changeGoalPct(50)">+50%</button>
+  </div>
+  <div class="grid">
+    <div><label>Свой шаг, ₽</label><input id="customGoal" inputmode="decimal" placeholder="Своя сумма"></div>
+    <div style="display:flex;align-items:end"><button style="width:100%" onclick="customGoal()">Добавить свой шаг</button></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Основные постоянные расходы</h2>
+  <div class="grid">
+    <div><label>Аванс вне расчёта, ₽</label><input id="advance" inputmode="decimal" placeholder="0"></div>
+    <div><label>Квартира + ЖКХ, ₽</label><input id="rent" inputmode="decimal" placeholder="0"></div>
+    <div><label>Кредитная карта, ₽</label><input id="credit" inputmode="decimal" placeholder="0"></div>
+    <div><label>Проездной, ₽</label><input id="transport" inputmode="decimal" placeholder="0"></div>
+    <div><label>Еда по умолчанию, ₽</label><input id="foodDefault" inputmode="decimal" placeholder="0"></div>
+    <div><label>Ставка вклада, %</label><input id="rate" inputmode="decimal" placeholder="0"></div>
+  </div>
+  <button class="primary" style="width:100%;margin-top:12px" onclick="saveSettings()">Сохранить основные настройки</button>
+</section>
+
+<section class="panel">
+  <h2>Дополнительные постоянные расходы</h2>
+  <p class="note">Добавляй любые свои категории: телефон, интернет, подписки, кредит, спортзал, лекарства и т. д. Они автоматически учитываются каждый месяц.</p>
+  <div id="recurringExpenses" class="expense-list"></div>
+  <button style="width:100%;margin-top:10px" onclick="addRecurringExpense()">+ Добавить постоянный расход</button>
+  <div class="expense-total">Всего дополнительных постоянных расходов: <span id="recurringTotal">0 ₽</span></div>
+</section>
+
+<section class="panel">
+  <h2>Запись месяца</h2>
+  <div class="grid">
+    <div><label>Месяц</label><input id="month" type="month"></div>
+    <div><label>Зарплата, ₽</label><input id="salary" inputmode="decimal" placeholder="0"></div>
+    <div><label>Еда за этот месяц, ₽</label><input id="food" inputmode="decimal" placeholder="0"></div>
+  </div>
+
+  <h2 style="margin-top:18px">Дополнительные расходы этого месяца</h2>
+  <p class="note">Для разовых расходов: одежда, ремонт, врач, подарок, техника и т. д. Каждому расходу можно дать своё название.</p>
+  <div id="monthlyExpenses" class="expense-list"></div>
+  <button style="width:100%;margin-top:10px" onclick="addMonthlyExpense()">+ Добавить расход этого месяца</button>
+  <div class="expense-total">Всего разовых расходов месяца: <span id="monthlyTotal">0 ₽</span></div>
+
+  <label style="margin-top:14px">Фактически положил во вклад, ₽</label>
+  <input id="deposit" inputmode="decimal" placeholder="Можно оставить пустым и рассчитать максимум">
+  <div class="row" style="margin-top:10px">
+    <button onclick="recommend()">Рассчитать максимум</button>
+    <button class="primary" onclick="saveMonth()">Записать месяц</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Архив</h2>
+  <p class="note">У сохранённых месяцев можно нажать «Переименовать расходы» и изменить названия старых постоянных и разовых расходов. Суммы и расчёты при переименовании не меняются.</p>
+  <div id="months"></div>
+</section>
+
+<section class="panel">
+  <h2>Резервная копия и перенос данных</h2>
+  <div class="row">
+    <button onclick="exportBackup()">Экспорт резервной копии JSON</button>
+    <label class="file-label primary">
+      Импорт JSON
+      <input id="importFile" class="hidden" type="file" accept=".json,application/json" onchange="importBackup(event)">
+    </label>
+    <button onclick="exportCSV()">Экспорт CSV</button>
+  </div>
+  <p class="note">
+    Без AEZA или другого облачного сервера автоматической синхронизации между устройствами нет.
+    Для переноса между телефоном и компьютером экспортируй JSON на одном устройстве и импортируй его на другом.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Локальные данные</h2>
+  <div class="row">
+    <button onclick="forceSave()">Сохранить сейчас</button>
+    <button onclick="resetHistory()">Сбросить историю</button>
+    <button class="danger" onclick="resetAll()">Полный сброс</button>
+  </div>
+  <p class="note">
+    Данные сохраняются в localStorage браузера. Если очистить данные сайта/браузера без резервной копии, статистика будет потеряна.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Важно для iPhone</h2>
+  <p class="note">
+    Открывай приложение по адресу GitHub Pages вида <b>https://имя.github.io/репозиторий/</b>.
+    Не открывай <b>index.html</b> через приложение «Файлы», предпросмотр ChatGPT или страницу файла внутри GitHub —
+    такие режимы могут показывать интерфейс без нормальной работы JavaScript и локального хранилища.
+  </p>
+</section>
+
+<div class="footer">S1 Savings // FINAL FIX</div>
+</div>
+
+<script>
+const STORAGE_KEY="s1_savings_browser_v2";
+const LEGACY_KEYS=["s1_savings_browser_final_v1"];
+const DEFAULT_STATE={
+  settings:{goal:0,advance_excluded:0,rent:0,credit_card:0,transport:0,food:0,annual_rate:0,recurring_expenses:[]},
+  months:[],meta:{modified_at:"1970-01-01T00:00:00+00:00"}
+};
+let state=loadState();
+let draftMonthlyExpenses=[];
+const $=id=>document.getElementById(id);
+const n=v=>Number(String(v??"").replace(/\s/g,"").replace(",","."))||0;
+const money=v=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(v)+" ₽";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const touch=()=>{state.meta=state.meta||{};state.meta.modified_at=new Date().toISOString()};
+const freshState=()=>JSON.parse(JSON.stringify(DEFAULT_STATE));
+let saveTimer=null;
+function setStatus(text){
+  const el=document.getElementById("saveStatus");
+  if(el)el.textContent=text;
+}
+function scheduleSettingsSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    state.settings.goal=Math.max(0,n($("goal").value));
+    state.settings.advance_excluded=Math.max(0,n($("advance").value));
+    state.settings.rent=Math.max(0,n($("rent").value));
+    state.settings.credit_card=Math.max(0,n($("credit").value));
+    state.settings.transport=Math.max(0,n($("transport").value));
+    state.settings.food=Math.max(0,n($("foodDefault").value));
+    state.settings.annual_rate=Math.max(0,n($("rate").value));
+    persistSilently();
+    setStatus("Изменения сохранены");
+  },250);
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]))}
+function normExpense(x){return {id:String(x?.id||uid()),name:String(x?.name||""),amount:Math.max(0,n(x?.amount))}}
+function normalize(){
+  state=state&&typeof state==="object"?state:freshState();
+  state.settings={...DEFAULT_STATE.settings,...(state.settings||{})};
+  state.settings.recurring_expenses=Array.isArray(state.settings.recurring_expenses)?state.settings.recurring_expenses.map(normExpense):[];
+  state.months=Array.isArray(state.months)?state.months:[];
+  state.months=state.months.map(m=>({...m,salary:n(m.salary),food:n(m.food),available:n(m.available),deposit:n(m.deposit),recurring_expenses_snapshot:Array.isArray(m.recurring_expenses_snapshot)?m.recurring_expenses_snapshot.map(normExpense):[],monthly_expenses:Array.isArray(m.monthly_expenses)?m.monthly_expenses.map(normExpense):(n(m.other)>0?[{id:uid(),name:"Прочие расходы",amount:n(m.other)}]:[])}));
+  state.meta=state.meta||{modified_at:"1970-01-01T00:00:00+00:00"};
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(raw)return JSON.parse(raw);
+    for(const key of LEGACY_KEYS){
+      const oldRaw=localStorage.getItem(key);if(!oldRaw)continue;
+      const old=JSON.parse(oldRaw);const migrated=freshState();
+      migrated.months=Array.isArray(old?.months)?old.months:[];
+      migrated.meta={modified_at:new Date().toISOString()};
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(migrated));
+      return migrated;
+    }
+  }catch(e){}
+  return freshState();
+}
+function persistSilently(){normalize();touch();localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+function saveState(){persistSilently();render()}
+function sumExpenses(list){return (list||[]).reduce((a,x)=>a+Math.max(0,n(x.amount)),0)}
+function recurringTotal(){return sumExpenses(state.settings.recurring_expenses)}
+function monthlyDraftTotal(){return sumExpenses(draftMonthlyExpenses)}
+function calc(){
+  const s=state.settings,mr=n(s.annual_rate)/100/12;let cap=0,intTotal=0;
+  const rows=[...state.months].sort((a,b)=>a.month.localeCompare(b.month)).map(m=>{const interest=cap*mr;intTotal+=interest;cap+=interest+n(m.deposit);return {...m,interest,capital:cap,progress:s.goal>0?Math.min(100,cap/s.goal*100):0}});
+  return {rows,cap,intTotal};
+}
+function renderRecurringExpenses(){
+  const box=$("recurringExpenses");box.innerHTML="";
+  state.settings.recurring_expenses.forEach((x,i)=>{
+    const row=document.createElement("div");row.className="expense-item";
+    row.innerHTML=`<div><label>Название</label><input value="${esc(x.name)}" placeholder="Например: Интернет"></div><div><label>Сумма, ₽</label><input inputmode="decimal" value="${x.amount||""}" placeholder="0"></div><button class="danger small">Удалить</button>`;
+    const inp=row.querySelectorAll("input");
+    inp[0].addEventListener("input",e=>{state.settings.recurring_expenses[i].name=e.target.value;persistSilently()});
+    inp[1].addEventListener("input",e=>{state.settings.recurring_expenses[i].amount=Math.max(0,n(e.target.value));persistSilently();updateTotals()});
+    row.querySelector("button").addEventListener("click",()=>{state.settings.recurring_expenses.splice(i,1);saveState()});box.appendChild(row);
+  });
+}
+function renderMonthlyExpenses(){
+  const box=$("monthlyExpenses");box.innerHTML="";
+  draftMonthlyExpenses.forEach((x,i)=>{
+    const row=document.createElement("div");row.className="expense-item";
+    row.innerHTML=`<div><label>Название</label><input value="${esc(x.name)}" placeholder="Например: Врач"></div><div><label>Сумма, ₽</label><input inputmode="decimal" value="${x.amount||""}" placeholder="0"></div><button class="danger small">Удалить</button>`;
+    const inp=row.querySelectorAll("input");inp[0].addEventListener("input",e=>draftMonthlyExpenses[i].name=e.target.value);inp[1].addEventListener("input",e=>{draftMonthlyExpenses[i].amount=Math.max(0,n(e.target.value));updateTotals()});
+    row.querySelector("button").addEventListener("click",()=>{draftMonthlyExpenses.splice(i,1);renderMonthlyExpenses();updateTotals()});box.appendChild(row);
+  });
+}
+function updateTotals(){$("recurringTotal").textContent=money(recurringTotal());$("monthlyTotal").textContent=money(monthlyDraftTotal())}
+
+function historyEditorHtml(r){
+  const recurring=Array.isArray(r.recurring_expenses_snapshot)?r.recurring_expenses_snapshot:[];
+  const monthly=Array.isArray(r.monthly_expenses)?r.monthly_expenses:[];
+  if(!recurring.length&&!monthly.length){
+    return `<div class="history-editor hidden" id="hist-${esc(r.month)}"><div class="note">В этом месяце нет сохранённых дополнительных расходов для переименования.</div></div>`;
+  }
+  const makeRows=(list,kind)=>list.map(x=>`
+    <div class="history-name-row">
+      <input data-kind="${kind}" data-id="${esc(x.id)}" value="${esc(x.name)}" placeholder="Название расхода">
+      <span class="amount">${money(x.amount)}</span>
+    </div>`).join("");
+  return `<div class="history-editor hidden" id="hist-${esc(r.month)}">
+    ${recurring.length?`<div class="history-editor-title">Постоянные расходы, сохранённые в этом месяце</div>${makeRows(recurring,"recurring")}`:""}
+    ${monthly.length?`<div class="history-editor-title">Разовые расходы этого месяца</div>${makeRows(monthly,"monthly")}`:""}
+    <button class="primary" style="width:100%;margin-top:10px" onclick="saveHistoricalNames('${String(r.month).replaceAll("'","")}')">Сохранить новые названия</button>
+  </div>`;
+}
+
+function render(){
+  normalize();const s=state.settings,c=calc(),left=s.goal>0?Math.max(0,s.goal-c.cap):0;
+  $("goal").value=s.goal||"";$("advance").value=s.advance_excluded||"";$("rent").value=s.rent||"";$("credit").value=s.credit_card||"";$("transport").value=s.transport||"";$("foodDefault").value=s.food||"";$("rate").value=s.annual_rate||"";
+  if(!$("month").value)$("month").value=new Date().toISOString().slice(0,7);
+  $("capital").textContent=money(c.cap);$("left").textContent=s.goal>0?money(left):"—";$("avg").textContent=money(state.months.length?state.months.reduce((a,m)=>a+n(m.deposit),0)/state.months.length:0);$("interest").textContent=money(c.intTotal);
+  const pct=s.goal>0?Math.min(100,c.cap/s.goal*100):0;$("fill").style.width=pct+"%";$("progressText").textContent=s.goal>0?pct.toFixed(1)+"% // "+money(c.cap)+" из "+money(s.goal):"Цель не задана";
+  $("months").innerHTML=c.rows.length?c.rows.map(r=>{
+    const monthly=sumExpenses(r.monthly_expenses);
+    const recurring=sumExpenses(r.recurring_expenses_snapshot);
+    const monthlyLabels=(r.monthly_expenses||[]).filter(x=>x.name||x.amount).map(x=>esc(x.name||"Расход")+": "+money(x.amount)).join(" · ");
+    const recurringLabels=(r.recurring_expenses_snapshot||[]).filter(x=>x.name||x.amount).map(x=>esc(x.name||"Расход")+": "+money(x.amount)).join(" · ");
+    const safeMonth=String(r.month).replaceAll("'","");
+    return `<div class="month">
+      <div class="month-head">
+        <div>
+          <b>${esc(r.month)}</b>
+          <small>
+            Зарплата: ${money(r.salary)} · Вклад: ${money(r.deposit)}<br>
+            Еда: ${money(r.food)} · Постоянные доп. расходы: ${money(recurring)} · Разовые: ${money(monthly)}<br>
+            ${recurringLabels?`<span class="expense-summary">Постоянные: ${recurringLabels}</span><br>`:""}
+            ${monthlyLabels?`<span class="expense-summary">Разовые: ${monthlyLabels}</span><br>`:""}
+            Можно отложить: ${money(r.available)} · Капитал: ${money(r.capital)}${s.goal>0?" · "+r.progress.toFixed(1)+"%":""}
+          </small>
+        </div>
+        <div class="month-actions">
+          <button onclick="toggleHistoryEditor('${safeMonth}')">Переименовать расходы</button>
+          <button class="danger" onclick="removeMonth('${safeMonth}')">Удалить</button>
+        </div>
+      </div>
+      ${historyEditorHtml(r)}
+    </div>`;
+  }).join(""):'<small style="color:#7f96a5">Записей пока нет.</small>';
+  renderRecurringExpenses();renderMonthlyExpenses();updateTotals();
+}
+function saveSettings(){state.settings.goal=Math.max(0,n($("goal").value));state.settings.advance_excluded=Math.max(0,n($("advance").value));state.settings.rent=Math.max(0,n($("rent").value));state.settings.credit_card=Math.max(0,n($("credit").value));state.settings.transport=Math.max(0,n($("transport").value));state.settings.food=Math.max(0,n($("foodDefault").value));state.settings.annual_rate=Math.max(0,n($("rate").value));saveState()}
+function changeGoal(v){state.settings.goal=Math.max(0,n($("goal").value||state.settings.goal)+v);$("goal").value=state.settings.goal||"";saveSettings()}
+function changeGoalPct(p){const cur=Math.max(0,n($("goal").value||state.settings.goal));state.settings.goal=cur>0?Math.round(cur*(1+p/100)/1000)*1000:0;$("goal").value=state.settings.goal||"";saveSettings()}
+function customGoal(){const v=n($("customGoal").value);if(v<=0){alert("Укажи положительный шаг.");return}changeGoal(v)}
+function addRecurringExpense(){state.settings.recurring_expenses.push({id:uid(),name:"",amount:0});saveState()}
+function addMonthlyExpense(){draftMonthlyExpenses.push({id:uid(),name:"",amount:0});renderMonthlyExpenses();updateTotals()}
+function recommend(){const s=state.settings;const available=Math.max(0,n($("salary").value)-s.advance_excluded-s.rent-s.credit_card-s.transport-n($("food").value)-recurringTotal()-monthlyDraftTotal());$("deposit").value=Math.round(available)}
+function saveMonth(){
+  const month=$("month").value;if(!month){alert("Укажи месяц.");return}const salary=Math.max(0,n($("salary").value)),food=Math.max(0,n($("food").value)),s=state.settings;
+  const monthExpenses=draftMonthlyExpenses.map(normExpense).filter(x=>x.name.trim()||x.amount>0);const available=Math.max(0,salary-s.advance_excluded-s.rent-s.credit_card-s.transport-food-recurringTotal()-sumExpenses(monthExpenses));const deposit=$("deposit").value.trim()?Math.max(0,n($("deposit").value)):available;
+  state.months=state.months.filter(m=>m.month!==month);state.months.push({month,salary,food,recurring_expenses_snapshot:state.settings.recurring_expenses.map(x=>({...x})),monthly_expenses:monthExpenses,available,deposit});state.months.sort((a,b)=>a.month.localeCompare(b.month));$("salary").value="";$("food").value="";$("deposit").value="";draftMonthlyExpenses=[];saveState();
+}
+function removeMonth(m){state.months=state.months.filter(x=>x.month!==m);saveState()}
+
+function toggleHistoryEditor(month){
+  const box=document.getElementById("hist-"+month);
+  if(box)box.classList.toggle("hidden");
+}
+
+function saveHistoricalNames(month){
+  const savedMonth=state.months.find(x=>x.month===month);
+  const box=document.getElementById("hist-"+month);
+  if(!savedMonth||!box)return;
+
+  box.querySelectorAll("input[data-kind][data-id]").forEach(input=>{
+    const kind=input.dataset.kind;
+    const id=input.dataset.id;
+    const list=kind==="recurring"
+      ? (savedMonth.recurring_expenses_snapshot||[])
+      : (savedMonth.monthly_expenses||[]);
+    const expense=list.find(x=>String(x.id)===String(id));
+    if(expense)expense.name=input.value.trim();
+  });
+
+  persistSilently();
+  render();
+  alert("Названия старых расходов обновлены.");
+}
+
+function forceSave(){saveState();alert("Данные сохранены в браузере.")}
+function resetHistory(){if(!confirm("Удалить всю историю месяцев? Настройки и список постоянных расходов останутся."))return;state.months=[];draftMonthlyExpenses=[];saveState()}
+function resetAll(){if(!confirm("Полностью удалить все суммы, категории расходов и историю?"))return;state=freshState();draftMonthlyExpenses=[];localStorage.setItem(STORAGE_KEY,JSON.stringify(state));render()}
+function downloadBlob(filename,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportBackup(){normalize();const date=new Date().toISOString().slice(0,10);downloadBlob(`S1_Savings_backup_${date}.json`,new Blob([JSON.stringify(state,null,2)],{type:"application/json;charset=utf-8"}))}
+function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!parsed||typeof parsed!=="object"||!parsed.settings||!Array.isArray(parsed.months))throw new Error("Неверный формат резервной копии");if(!confirm("Заменить текущие данные данными из резервной копии?"))return;state=parsed;draftMonthlyExpenses=[];saveState();alert("Резервная копия импортирована.")}catch(e){alert("Не удалось импортировать файл: "+e.message)}finally{event.target.value=""}};reader.readAsText(file,"utf-8")}
+function csvEscape(v){return `"${String(v??"").replaceAll('"','""')}"`}
+function exportCSV(){const c=calc();const rows=[["Месяц","Зарплата","Еда","Доп. постоянные расходы","Разовые расходы","Расшифровка разовых расходов","Можно отложить","Фактически во вклад","Проценты","Капитал","Прогресс %"]];c.rows.forEach(r=>{const recurring=sumExpenses(r.recurring_expenses_snapshot||state.settings.recurring_expenses),monthly=sumExpenses(r.monthly_expenses),detail=(r.monthly_expenses||[]).map(x=>(x.name||"Расход")+": "+x.amount).join(" | ");rows.push([r.month,r.salary,r.food,recurring,monthly,detail,r.available,r.deposit,r.interest,r.capital,r.progress])});const csv="\uFEFF"+rows.map(row=>row.map(csvEscape).join(";")).join("\r\n");const date=new Date().toISOString().slice(0,10);downloadBlob(`S1_Savings_${date}.csv`,new Blob([csv],{type:"text/csv;charset=utf-8"}))}
+
+function bindEditableFields(){
+  ["goal","advance","rent","credit","transport","foodDefault","rate"].forEach(id=>{
+    const el=$(id);
+    if(!el)return;
+    el.removeAttribute("readonly");
+    el.removeAttribute("disabled");
+    el.addEventListener("input",()=>{
+      setStatus("Сохранение…");
+      scheduleSettingsSave();
+    });
+  });
+
+  ["salary","food","deposit","customGoal"].forEach(id=>{
+    const el=$(id);
+    if(!el)return;
+    el.removeAttribute("readonly");
+    el.removeAttribute("disabled");
+  });
+}
+
+async function clearOldAppCache(){
+  try{
+    if("serviceWorker" in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      for(const reg of regs){
+        const url=(reg.active&&reg.active.scriptURL)||"";
+        if(url.includes("service-worker.js"))await reg.unregister();
+      }
+    }
+    if("caches" in window){
+      const keys=await caches.keys();
+      for(const key of keys){
+        if(key.startsWith("s1-savings-"))await caches.delete(key);
+      }
+    }
+  }catch(e){}
+}
+
+async function boot(){
+  await clearOldAppCache();
+  render();
+  bindEditableFields();
+  setStatus("Готово к редактированию");
+}
+
+boot();
+
+</script>
+</body>
+</html>
